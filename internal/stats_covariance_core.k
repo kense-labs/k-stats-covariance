@@ -1,4 +1,4 @@
-namespace core;
+namespace stats_covariance_core;
 
 import std;
 

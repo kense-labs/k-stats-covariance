@@ -1,7 +1,7 @@
 namespace stats_covariance;
 
 import std;
-import .internal.core;
+import .internal.stats_covariance_core;
 
 struct CovMatrix {
     ok:      bool    = false,
@@ -25,7 +25,7 @@ fn cov_matrix(data: const f64[:], n: i64, d: i64, ddof: i64) -> CovMatrix {
         return CovMatrix { ok: false, rc: 2, .. };
     }
     var means: f64[4] = [0.0; 4];
-    for c in 0..d { means[c] = core::col_mean(data, n, d, c); }
+    for c in 0..d { means[c] = stats_covariance_core::col_mean(data, n, d, c); }
     var out = CovMatrix { ok: true, rc: 0, dims: d, samples: n, .. };
     let denom = (n - ddof) * 1.0;
     for a in 0..d {
