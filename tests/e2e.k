@@ -15,5 +15,10 @@ fn main() {
     let x4 = [1.0, 0.0, 2.0, 3.0, 3.0, 2.0, 4.0, 5.0];
     let r4 = stats_covariance::cov_matrix(x4[..], 2, 4, 1);
     assert(r4.ok && r4.dims == 4 && r4.cov[0] >= 0.0);
+
+    let bad_len = stats_covariance::cov_matrix(x[..], 2, 2, 0);
+    assert(!bad_len.ok && bad_len.rc == 2);
+    assert(stats_covariance::covariance_diagnostic(0) == "ok");
+    assert(stats_covariance::covariance_diagnostic(2) == "input buffer length mismatch");
     print("E2E OK");
 }
