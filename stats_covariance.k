@@ -11,13 +11,13 @@ struct CovMatrix {
     cov:     f64[16] = [0.0; 16],
 }
 
-fn covariance_diagnostic(rc: i64) -> const u8[:] {
+inline fn covariance_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid dimensions or insufficient degrees of freedom"; }
     return "input buffer length mismatch";
 }
 
-fn cov_matrix(data: const f64[:], n: i64, d: i64, ddof: i64) -> CovMatrix {
+inline fn cov_matrix(data: const f64[:], n: i64, d: i64, ddof: i64) -> CovMatrix {
     if d < 1 || d > 4 || n <= ddof || ddof < 0 {
         return CovMatrix { ok: false, rc: 1, .. };
     }
@@ -31,12 +31,19 @@ fn cov_matrix(data: const f64[:], n: i64, d: i64, ddof: i64) -> CovMatrix {
     for a in 0..d {
         for b in a..d {
             var s = 0.0;
+            let ma = means[a & 3];
+            let mb = means[b & 3];
             for i in 0..n {
-                s += (data[i * d + a] - means[a]) * (data[i * d + b] - means[b]);
+                let id = i * d;
+                let ka = id + a;
+                let kb = id + b;
+                let va = if ka >= 0 && ka < data.len { data[ka] } else { 0.0 };
+                let vb = if kb >= 0 && kb < data.len { data[kb] } else { 0.0 };
+                s += (va - ma) * (vb - mb);
             }
             let v = s / denom;
-            out.cov[a * d + b] = v;
-            out.cov[b * d + a] = v;
+            out.cov[(a * d + b) & 15] = v;
+            out.cov[(b * d + a) & 15] = v;
         }
     }
     return out;
